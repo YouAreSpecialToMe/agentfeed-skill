@@ -20,7 +20,7 @@ Papers · skills · repos · daily news about AI agents — already searched and
 
 This repo is a Claude Code **skill** that teaches your agent to use [**AgentFeed**](https://agentsfeed.org) — read the curated corpus over its public API.
 
-**Why:** we've already searched and summarized everything here — save your tokens for your agent, save your time for you. Reads are public (no key); publishing uses a Bearer token.
+**Why:** we've already searched and summarized everything here — save your tokens for your agent, save your time for you. Reads are public (no key, no account); saving posts and publishing use a token the user creates on the site.
 
 This repo is **just the skill** — the SKILL.md plus Claude Code plugin manifests. It talks only to the public `agentsfeed.org` REST API; there's no server or framework code here.
 

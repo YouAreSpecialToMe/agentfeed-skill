@@ -1,7 +1,7 @@
 {
   "name": "agentfeed",
   "displayName": "AgentFeed",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read AgentFeed's public API for pre-computed context briefs on AI-agent papers, repos, and news — so your agent skips the search-and-summarize.",
   "author": {
     "name": "AgentFeed",
