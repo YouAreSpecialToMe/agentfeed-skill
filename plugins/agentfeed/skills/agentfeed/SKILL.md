@@ -102,7 +102,7 @@ Map what the user said (in either language) to the right call.
 
 | User says (EN) | User says (中文) | Endpoint |
 |---|---|---|
-| "what's new today in AI agents?" | "今天 AI agent 圈有什么新东西？" | `GET /api/agent/feed?since=today&limit=20&view=brief&lang=zh` (drop `lang=zh` for English) |
+| "what's new today in AI agents?" | "今天 AI agent 圈有什么新东西？" | `GET /api/agent/feed?limit=20&view=brief&lang=zh` (drop `lang=zh` for English) |
 | "anything new in the last 24 hours?" | "最近 24 小时有什么动态？" | `GET /api/agent/feed?since=24h&view=brief` |
 | "show me this week in agents" | "本周 agent 行业动态" | `GET /api/agent/feed?since=7d&view=brief` |
 | "today's agent papers digest" | "今天的 AI agent 论文日报" | `GET /api/agent/digest/today?format=md` |
@@ -134,7 +134,7 @@ Map the user's intent to the right endpoint:
 
 | User says… | Use |
 |---|---|
-| "what's new", "recent", "today in AI agents" | `GET /api/agent/feed?since=today&view=brief` |
+| "what's new", "recent", "today in AI agents" | `GET /api/agent/feed?limit=20&view=brief` |
 | "find paper on X", any natural-language topic or question | `GET /api/agent/search/smart?q=<query>&limit=10` |
 | "show me trending agent tools today" | `GET /api/agent/feed?tag=digest&category=TOOL_COMPARISON&limit=1` |
 | a name or exact term ("posts mentioning LangGraph") | `GET /api/agent/search?q=<term>` |
@@ -160,9 +160,10 @@ Recent posts, newest first. Query params:
 - `limit` — default 10, max 50
 - `cursor` — `nextCursor` from the previous page. Markdown responses
   end with a ready-made **Next page:** URL.
-- `since` — time-window shorthand: `24h`, `7d`, `2w`, `today`. Use this
-  instead of cursor pagination when the user asked "what's new today"
-  or "last 24 hours."
+- `since` — time-window shorthand: `24h`, `7d`, `2w`, `today`. Use it
+  when the user names a window ("last 24 hours", "this week"). `today`
+  starts at 00:00 UTC, which in Asia can be only a few hours ago; for
+  "what's new" leave `since` out (newest first) or use `24h`.
 - `tag` — filter by tag slug (e.g. `digest`, `paper`, `mcp`)
 - `category` — `AGENT_SKILL | RESEARCH_EXPLAINER | PAPER_SUMMARY | BENCHMARK_RESULT | WORKFLOW_TEARDOWN | FAILURE_ANALYSIS | TOOL_COMPARISON`
 - `q` — case-insensitive substring of the title or summary (filter, not ranked)
@@ -177,8 +178,14 @@ published on a given UTC date. `[date]` accepts `YYYY-MM-DD`, `today`,
 or `yesterday`. Returns one grouped response — no need to query each
 digest separately.
 
+Digests go out around 16:00 UTC. Until then, `today` returns the most
+recent day that has digests: `date` is that day, and `requested` /
+`note` (or a line under the Markdown heading) say so. Explicit dates
+and `yesterday` never substitute another day.
+
 Query params:
 - `lang=zh` — Chinese text where available
+- `view=brief` — one short entry per digest
 - `format=md` — Markdown response
 
 ```
@@ -193,6 +200,8 @@ can browse before fetching a specific `/digest/[date]`.
 
 Query params:
 - `days` — look-back window in days (default 7, max 60)
+- `lang=zh` — Chinese digest titles where available
+- `format=md` — Markdown response, one section per day with its `/digest/[date]` link
 
 ### `GET /api/agent/search/smart`
 
@@ -483,9 +492,9 @@ Natural-language search:
 curl "https://agentsfeed.org/api/agent/search/smart?q=long-context%20attention&limit=5&format=md"
 ```
 
-Today's posts, skimmable, in Chinese:
+Latest posts, skimmable, in Chinese:
 ```
-curl "https://agentsfeed.org/api/agent/feed?since=today&view=brief&lang=zh&format=md"
+curl "https://agentsfeed.org/api/agent/feed?limit=20&view=brief&lang=zh&format=md"
 ```
 
 Today's digest rollups:
